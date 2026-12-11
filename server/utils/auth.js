@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 
-const secret = 'mysecretssshhhhhhh';
+// Set JWT_SECRET wherever the app is deployed; the fallback is only for local development.
+const secret = process.env.JWT_SECRET || 'mysecretssshhhhhhh';
 const expiration = '2h';
 
 module.exports = {

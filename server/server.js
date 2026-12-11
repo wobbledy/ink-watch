@@ -12,6 +12,8 @@ const server = new ApolloServer({
   typeDefs,
   resolvers,
   context: authMiddleware,
+  // The default unbounded cache can be filled until the server runs out of memory
+  cache: 'bounded',
 });
 
 app.use(express.urlencoded({ extended: false }));
@@ -30,7 +32,12 @@ app.get('/', (req, res) => {
 const startApolloServer = async () => {
   await server.start();
   server.applyMiddleware({ app });
-  
+
+  // Let React Router handle client-side routes like /login or /profiles/:username on refresh
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/build/index.html'));
+  });
+
   db.once('open', () => {
     app.listen(PORT, () => {
       console.log(`API server running on port ${PORT}!`);
